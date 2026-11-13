@@ -37,12 +37,15 @@ def compare_headers(headers):
 
     score = 0
 
-    for header in HEADERS_SAFE:
-        for key in headers.keys():
-            if key == header:
-                score += 1
+    present_headers = {}
 
-    return ((score/10) * 100)
+    for header in HEADERS_SAFE:
+        if header in headers:
+            present_headers[header] = headers[header]
+
+    return (((score/10) * 100), present_headers)
 
 headers = http_response("https://httpbin.org/")
-print(str(compare_headers(headers)), "% rate of success of header policy")
+percentage, present_headers = compare_headers(headers)
+print(str(percentage), "% rate of success of header policy")
+print("Present security headers include:\n", present_headers.keys())
