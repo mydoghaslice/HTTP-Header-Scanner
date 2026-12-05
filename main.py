@@ -13,7 +13,7 @@ import rich
 from dataclasses import dataclass
 import requests
 from datetime import datetime
-from headers import HEADERS_SAFE
+from headers import HEADERS_SAFE, REFERRER_POLICY
 
 # Get information from HTTP headers
 def http_response(url):
@@ -45,6 +45,7 @@ def compare_headers(headers):
     for header in HEADERS_SAFE:
         if header in headers:
             present_headers[header] = headers[header]
+            score += 1
 
     return (((score/10) * 100), present_headers)
 
@@ -62,23 +63,30 @@ def check_values(present_headers):
         print("strict-content-security func reached")
 
     def check_content_security_policy():
-        print("content-security-policy func reached")
+        values = present_headers["content-security-policy"].split(";")
 
     def check_strict_transport_security():
         values = present_headers["strict-transport-security"].split(";")
 
         for flag in values:
             if flag.split("=")[0].lower().strip() == "max-age":
-                if int(flag.split("=")[1]) < 31536000:
+                if int(flag.split("=")[1]) >= 31536000:
                     return True
                 else:
                     return False
 
     def check_x_frame_options():
-        print("x-frame-options func reached")
+        value = present_headers["x-frame-options"].strip().lower()
+
+        if value == 'deny' or value == 'sameorigin':
+            return True
 
     def check_refferer_policy():
-        print("referrer-policy func reached")
+        value = present_headers["referrer-policy"].strip().lower()
+
+        if value in REFERRER_POLICY["PASS"]:
+            print("Referrer policy safe")
+            return True
 
     def check_permissions_policy():
         print("permissions-policy func reached")
@@ -94,7 +102,6 @@ def check_values(present_headers):
 
     commands = {
        "x-content-type-options" : check_x_content_type_options,
-       "strict-transport-security": check_strict_content_security,
        "content-security-policy": check_content_security_policy,
        "strict-transport-security": check_strict_transport_security,
        "x-frame-options": check_x_frame_options,
