@@ -4,4 +4,12 @@
 
 HEADERS_SAFE = ['strict-transport-security', 'content-security-policy', 'x-content-type-options', 'x-frame-options', 'referrer-policy', 'permissions-policy', 'cross-origin-opener-policy', 'cross-origin-resource-policy', 'cache-control']
 
-REFERRER_POLICY = {'PASS' : ['no-referrer', 'same-origin', 'strict-origin', 'strict-origin-when-cross-origin']}
+RP= {'PASS' : ['no-referrer', 'same-origin', 'strict-origin', 'strict-origin-when-cross-origin']}
+
+PP = {'FEATURES': ['geolocation', 'microphone', 'usb', 'payment', 'camera']}
+
+COOP = ['same-origin', 'same-origin-allow-popups', 'noopener-allow-popups']
+
+CORP = ['same-origin', 'same-site']
+
+CC = ['no-store', 'private', 'no-cache']
