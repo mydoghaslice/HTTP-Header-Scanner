@@ -13,8 +13,7 @@ import rich
 from dataclasses import dataclass
 import requests
 from datetime import datetime
-from headers import HEADERS_SAFE, RP, PP, COOP, CORP, CC
-import sys
+from headers import HEADERS_SAFE, RP, PP, COOP, CORP, CC, CSP
 
 # Argparse
 
@@ -33,8 +32,7 @@ def http_response(url, output, time):
     try:
         response = requests.get(url.strip(), timeout=time)
     except requests.exceptions.MissingSchema or requests.exceptions.InvalidURL:
-        print("ERR: Missing Schema or InvalidURL")
-        sys.exit()
+        raise SystemExit("Badly formed URL, try again. Could also be port being accessed if using local address")
 
     date = datetime.now()
 
@@ -83,6 +81,17 @@ def check_values(present_headers):
 
         print(values)
 
+        d_keys = []
+        d_values = []
+
+        for directive in values:
+            d_keys.append(directive.strip().split(" ")[0])
+            d_values.append(directive.split()[1:])
+
+        #for directive in CSP['D-KEY']:
+            #if directive not in d_keys:
+                #return False
+            
     def check_strict_transport_security():
         values = present_headers["strict-transport-security"].split(";")
 

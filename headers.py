@@ -13,3 +13,5 @@ COOP = ['same-origin', 'same-origin-allow-popups', 'noopener-allow-popups']
 CORP = ['same-origin', 'same-site']
 
 CC = ['no-store', 'private', 'no-cache']
+
+CSP = {'D-KEY':{'default-src', 'script-src', 'base-uri', 'frame-ancestors', 'form-action'}, 'default-src':['self','none'], 'script-src':['strict-dynamic', 'self', 'none'], 'base-uri':['none','self'], 'frame-ancestors':['none','self'], 'form-action':['none','self']}
