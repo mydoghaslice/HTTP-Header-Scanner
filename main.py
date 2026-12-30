@@ -9,8 +9,6 @@ Description: This program requests a webpage from a specified site, then it grad
 """
 
 import argparse
-import rich
-from dataclasses import dataclass
 import requests
 from datetime import datetime
 from headers import HEADERS_SAFE, RP, PP, COOP, CORP, CC, CSP
@@ -19,15 +17,17 @@ from headers import HEADERS_SAFE, RP, PP, COOP, CORP, CC, CSP
 
 def arguments():
 
-    parser = argparse.ArgumentParser(prog="HTTP(S) Header Scanner", description="This tool is to read the header output of a website request to determine if the website is safe or not.", epilog="Example: ")
+    parser = argparse.ArgumentParser(prog="HTTP(S) Header Scanner", description="This tool is to read the header output of a website request to determine if the website is safe or not. IMPORTANT: For example if a site has content-security-policy and has a specific site linked under the directive script-src the grader will mark that security header as failed.", epilog="Example: ")
 
     parser.add_argument("url", help="URL of target website", type=str)
-    parser.add_argument("-o", help="Outputs to a specific file, simple names ONLY", type=str)
-    parser.add_argument("-t", help="How many seconds to timeout after in seconds", type=int, default=5)
+    parser.add_argument("-o", "--output", help="Outputs to a specific file, simple names ONLY", type=str, )
+    parser.add_argument("-t", "--time", help="How many seconds to timeout after in seconds", type=int, default=5)
+    parser.add_argument("-v", "--verbose", help="Verbose output in the terminal", action="store_true")
 
     return parser.parse_args()
 
 # Get information from HTTP headers
+
 def http_response(url, output, time):
     try:
         response = requests.get(url.strip(), timeout=time)
@@ -47,11 +47,13 @@ def http_response(url, output, time):
         with open(filename, "w", encoding="utf-8") as file:
             # print(response.headers)
             file.write(str(response.headers))
-
+            
             for key, value in response.headers.items():
                 headers[key.lower()] = value
 
     return headers
+
+# Checks which headers actually match the approved list. Approved list located in: headers.py
 
 def compare_headers(headers):
 
@@ -66,6 +68,8 @@ def compare_headers(headers):
 
     return (((score/len(HEADERS_SAFE)) * 100), present_headers)
 
+# Master function that has a bunch of sub-functions
+
 def check_values(present_headers):
 
     score = 0
@@ -79,18 +83,17 @@ def check_values(present_headers):
     def check_content_security_policy():
         values = present_headers["content-security-policy"].split(";")
 
-        print(values)
-
-        d_keys = []
-        d_values = []
+        directives = {}
 
         for directive in values:
-            d_keys.append(directive.strip().split(" ")[0])
-            d_values.append(directive.split()[1:])
+            directives[directive.strip().split(" ")[0]] = directive.split()[1:]
 
-        #for directive in CSP['D-KEY']:
-            #if directive not in d_keys:
-                #return False
+        for directive, values in directives.items():
+            for value in values:
+                if value not in CSP[directive]:
+                    return False
+
+        return True
             
     def check_strict_transport_security():
         values = present_headers["strict-transport-security"].split(";")
@@ -158,6 +161,8 @@ def check_values(present_headers):
         else:
             return False
 
+
+    # Automates command calling and passes necessary information to each function
     commands = {
        "x-content-type-options" : check_x_content_type_options,
        "content-security-policy": check_content_security_policy,
@@ -176,20 +181,28 @@ def check_values(present_headers):
         if command_call():
             score += 1
 
-    return (score/len(present_headers.keys()) * 100)
+    try:
+        return (score/len(present_headers.keys()) * 100)
+    except ZeroDivisionError:
+        raise SystemExit("Website returned with 0 meaningful headers most probably none other than 'server' and 'date'")
+
 
 def main():
 
     args = arguments()
 
     # Saves a dictionary that contains the headers from the response
-    headers = http_response(args.url, args.o, args.t)
+    headers = http_response(args.url, args.output, args.time)
 
     # Saves the percentage of security headers that are present and the list of headers present to check qualitative values
     percentage, present_headers = compare_headers(headers)
     print("File containing website headers saved to local directory")
     print(str(percentage), "% rate of success of header policy")
-    print("Present security headers include:\n", present_headers.keys())
+
+    if args.verbose:
+        print("Present security headers include:")
+        for header in present_headers.keys():
+            print(header)
 
     # Compares qualitative header values e.g: what is the max-age value for strict-transport-security
     print(check_values(present_headers), "% of headers have a good value")

@@ -21,9 +21,13 @@ WEAK = {
     "Referrer-Policy": "unsafe-url",
 }
 
+NONE = {
+
+}
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        headers = GOOD if self.path == "/good" else WEAK if self.path == "/weak" else {}
+        headers = GOOD if self.path == "/good" else WEAK if self.path == "/weak" else NONE if self.path == "/none" else {}
         self.send_response(200)
         for name, value in headers.items():
             self.send_header(name, value)
