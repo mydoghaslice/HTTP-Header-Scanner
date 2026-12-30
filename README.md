@@ -1,8 +1,8 @@
 # HTTP Header Scanner
 
-A command-line Python tool that requests a web page and checks its security-related HTTP response headers. It is a learning project aimed at quickly spotting weakly configured sites during a penetration test.
+A command-line Python tool that requests a web page and checks its security-related HTTP response headers.
 
-Only scan systems you own or have permission to test.
+Please use this tool as a way to test knowledge on systems that you have EXPRESS permission to test on or that you own yourself. I do not condone hacking.
 
 ## Setup
 
@@ -26,10 +26,9 @@ python main.py <url> [-o FILE] [-t SECONDS]
 
 ## What it reports
 
-1. **Presence:** the percentage of the nine headers below that the response includes.
-2. **Value quality:** the percentage of the *present* headers whose value passes its check.
+1. **Quantity:** the percentage of the nine headers below that the response includes.
+2. **Quality:** the percentage of the *present* headers whose value passes its check.
 
-Read the two together. A site can score high on the second number while sending very few headers.
 
 | Header | Passes when |
 |---|---|
